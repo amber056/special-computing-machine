@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作业管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1e3c72;
+            --secondary-color: #4a69bd;
+            --accent-color: #0c2461;
+            --light-color: #f8fafc;
+            --text-color: #333;
+            --border-color: #e0e6ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--light-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .role-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .role-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .role-btn.active {
+            background-color: white;
+            color: var(--primary-color);
+        }
+        
+        .role-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--secondary-color), var(--primary-color));
+            color: white;
+            box-shadow: 0 4px 8px rgba(42, 82, 152, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(42, 82, 152, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f4ff;
+            color: var(--primary-color);
+            border: 2px solid var(--secondary-color);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .assignment-list {
+            list-style: none;
+        }
+        
+        .assignment-item {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .assignment-item:hover {
+            border-color: var(--secondary-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .assignment-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        
+        .assignment-due {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .assignment-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-submitted {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-graded {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .assignment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .file-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--secondary-color);
+            background: #f0f4ff;
+        }
+        
+        .file-upload i {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        
+        .file-upload p {
+            color: #666;
+            text-align: center;
+        }
+        
+        .file-name {
+            margin-top: 10px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .feedback-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .feedback-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .grade-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            border-radius: 15px;
+        }
+        
+        @media screen and (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .role-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .assignment-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-book-open"></i> 作业管理系统</h1>
+            <div class="role-selector">
+                <button id="studentBtn" class="role-btn active">学生</button>
+                <button id="teacherBtn" class="role-btn">教师</button>
+            </div>
+        </header>
+        
+        <!-- 学生界面 -->
+        <div id="studentView">
+            <div class="card">
+                <h2 class="section-title"><i class="fas fa-list"></i> 我的作业</h2>
+                <ul class="assignment-list" id="studentAssignments">
+                    <!-- 作业列表将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div class="card" id="assignmentDetail">
+                <h2 class="section-title"><i class="fas fa-file-alt"></i> 作业详情</h2>
+                <div id="assignmentContent">
+                    <p>请从左侧列表中选择一个作业查看详情</p>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="submitAssignment">
+                <h2 class="section-title"><i class="fas fa-upload"></i> 提交作业</h2>
+                <form id="submitForm">
+                    <div class="form-group">
+                        <label for="assignmentTitle">作业标题</label>
+                        <input type="text" id="assignmentTitle" class="form-control" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentName">学生姓名</label>
+                        <input type="text" id="studentName" class="form-control" value="张三">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentId">学号</label>
+                        <input type="text" id="studentId" class="form-control" value="20230001">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="assignmentFile">上传作业文件</label>
+                        <div class="file-upload" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>点击或拖拽文件到此处上传</p>
+                            <div class="file-name" id="fileName">未选择文件</div>
+                            <input type="file" id="assignmentFile" class="hidden">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="assignmentComment">备注说明</label>
+                        <textarea id="assignmentComment" class="form-control" placeholder="可选：添加关于作业的任何说明"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> 提交作业
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 教师界面 -->
+        <div id="teacherView" class="hidden">
+            <div class="card">
+                <h2 class="section-title"><i class="fas fa-tasks"></i> 作业管理</h2>
+                <div class="form-group">
+                    <button id="createAssignmentBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 创建新作业
+                    </button>
+                </div>
+                
+                <ul class="assignment-list" id="teacherAssignments">
+                    <!-- 作业列表将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div class="card" id="assignmentGrading">
+                <h2 class="section-title"><i class="fas fa-graduation-cap"></i> 批改作业</h2>
+                <div id="gradingContent">
+                    <p>请从左侧列表中选择一个作业进行批改</p>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="createAssignment">
+                <h2 class="section-title"><i class="fas fa-edit"></i> 创建作业</h2>
+                <form id="assignmentForm">
+                    <div class="form-group">
+                        <label for="newAssignmentTitle">作业标题</label>
+                        <input type="text" id="newAssignmentTitle" class="form-control" placeholder="请输入作业标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="assignmentDescription">作业描述</label>
+                        <textarea id="assignmentDescription" class="form-control" placeholder="详细描述作业要求和内容" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dueDate">截止日期</label>
+                        <input type="date" id="dueDate" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="assignmentFileTemplate">上传作业模板 (可选)</label>
+                        <div class="file-upload" id="templateUploadArea">
+                            <i class="fas fa-file-download"></i>
+                            <p>点击或拖拽文件到此处上传模板</p>
+                            <div class="file-name" id="templateFileName">未选择文件</div>
+                            <input type="file" id="assignmentFileTemplate" class="hidden">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 发布作业
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <footer>
+            <p>作业管理系统 - 学生作业提交与教师批改反馈平台</p>
+            <p>© 2023 教育技术中心 | 使用HTML、CSS和JavaScript构建</p>
+        </footer>
+    </div>
+
+    <script>
+        // 模拟数据库
+        const assignments = [
+            {
+                id: 1,
+                title: "数学作业 - 线性代数",
+                description: "完成课本第45页的所有习题，包括证明题和应用题。",
+                dueDate: "2023-12-15",
+                status: "pending",
+                submissions: [
+                    {
+                        studentId: "20230001",
+                        studentName: "张三",
+                        file: "math_homework_zhang.pdf",
+                        submitDate: "2023-12-10",
+                        comment: "已完成所有题目",
+                        grade: null,
+                        feedback: null
+                    },
+                    {
+                        studentId: "20230002",
+                        studentName: "李四",
+                        file: "math_homework_li.pdf",
+                        submitDate: "2023-12-11",
+                        comment: "部分题目有疑问",
+                        grade: null,
+                        feedback: null
+                    }
+                ],
+                template: "linear_algebra_template.pdf"
+            },
+            {
+                id: 2,
+                title: "英语作文 - 我的假期",
+                description: "写一篇关于你最近假期的英语作文，不少于300词。",
+                dueDate: "2023-12-20",
+                status: "submitted",
+                submissions: [
+                    {
+                        studentId: "20230001",
+                        studentName: "张三",
+                        file: "english_essay_zhang.docx",
+                        submitDate: "2023-12-18",
+                        comment: "希望能得到反馈",
+                        grade: 85,
+                        feedback: "内容丰富，但有些语法错误需要注意。"
+                    }
+                ],
+                template: "essay_template.docx"
+            },
+            {
+                id: 3,
+                title: "物理实验报告 - 牛顿第二定律",
+                description: "根据实验数据撰写实验报告，包括实验目的、步骤、数据分析和结论。",
+                dueDate: "2023-12-25",
+                status: "graded",
+                submissions: [
+                    {
+                        studentId: "20230001",
+                        studentName: "张三",
+                        file: "physics_report_zhang.pdf",
+                        submitDate: "2023-12-22",
+                        comment: "实验数据可能有误差",
+                        grade: 92,
+                        feedback: "报告结构完整，数据分析详细，结论准确。"
+                    },
+                    {
+                        studentId: "20230002",
+                        studentName: "李四",
+                        file: "physics_report_li.pdf",
+                        submitDate: "2023-12-23",
+                        comment: "",
+                        grade: 88,
+                        feedback: "数据分析可以更深入一些。"
+                    }
+                ],
+                template: "physics_template.pdf"
+            }
+        ];
+        
+        // 当前用户角色和学生信息
+        let currentRole = 'student';
+        const currentStudent = {
+            id: "20230001",
+            name: "张三"
+        };
+        
+        // DOM元素
+        const studentView = document.getElementById('studentView');
+        const teacherView = document.getElementById('teacherView');
+        const studentBtn = document.getElementById('studentBtn');
+        const teacherBtn = document.getElementById('teacherBtn');
+        const studentAssignmentsList = document.getElementById('studentAssignments');
+        const teacherAssignmentsList = document.getElementById('teacherAssignments');
+        const assignmentContent = document.getElementById('assignmentContent');
+        const gradingContent = document.getElementById('gradingContent');
+        const submitAssignment = document.getElementById('submitAssignment');
+        const submitForm = document.getElementById('submitForm');
+        const assignmentTitle = document.getElementById('assignmentTitle');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const assignmentFile = document.getElementById('assignmentFile');
+        const fileName = document.getElementById('fileName');
+        const createAssignmentBtn = document.getElementById('createAssignmentBtn');
+        const createAssignment = document.getElementById('createAssignment');
+        const assignmentForm = document.getElementById('assignmentForm');
+        const templateUploadArea = document.getElementById('templateUploadArea');
+        const assignmentFileTemplate = document.getElementById('assignmentFileTemplate');
+        const templateFileName = document.getElementById('templateFileName');
+        
+        // 切换角色
+        studentBtn.addEventListener('click', () => {
+            currentRole = 'student';
+            studentBtn.classList.add('active');
+            teacherBtn.classList.remove('active');
+            studentView.classList.remove('hidden');
+            teacherView.classList.add('hidden');
+            renderStudentAssignments();
+        });
+        
+        teacherBtn.addEventListener('click', () => {
+            currentRole = 'teacher';
+            teacherBtn.classList.add('active');
+            studentBtn.classList.remove('active');
+            teacherView.classList.remove('hidden');
+            studentView.classList.add('hidden');
+            renderTeacherAssignments();
+        });
+        
+        // 文件上传处理
+        fileUploadArea.addEventListener('click', () => {
+            assignmentFile.click();
+        });
+        
+        assignmentFile.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileName.textContent = e.target.files[0].name;
+            }
+        });
+        
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.style.borderColor = '#4a69bd';
+            fileUploadArea.style.backgroundColor = '#f0f4ff';
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.style.borderColor = '#e0e6ff';
+            fileUploadArea.style.backgroundColor = 'transparent';
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.style.borderColor = '#e0e6ff';
+            fileUploadArea.style.backgroundColor = 'transparent';
+            
+            if (e.dataTransfer.files.length > 0) {
+                assignmentFile.files = e.dataTransfer.files;
+                fileName.textContent = e.dataTransfer.files[0].name;
+            }
+        });
+        
+        // 模板文件上传处理
+        templateUploadArea.addEventListener('click', () => {
+            assignmentFileTemplate.click();
+        });
+        
+        assignmentFileTemplate.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                templateFileName.textContent = e.target.files[0].name;
+            }
+        });
+        
+        templateUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            templateUploadArea.style.borderColor = '#4a69bd';
+            templateUploadArea.style.backgroundColor = '#f0f4ff';
+        });
+        
+        templateUploadArea.addEventListener('dragleave', () => {
+            templateUploadArea.style.borderColor = '#e0e6ff';
+            templateUploadArea.style.backgroundColor = 'transparent';
+        });
+        
+        templateUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            templateUploadArea.style.borderColor = '#e0e6ff';
+            templateUploadArea.style.backgroundColor = 'transparent';
+            
+            if (e.dataTransfer.files.length > 0) {
+                assignmentFileTemplate.files = e.dataTransfer.files;
+                templateFileName.textContent = e.dataTransfer.files[0].name;
+            }
+        });
+        
+        // 学生提交作业
+        submitForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!assignmentFile.files[0]) {
+                alert('请上传作业文件');
+                return;
+            }
+            
+            const assignmentId = submitForm.dataset.assignmentId;
+            const assignment = assignments.find(a => a.id == assignmentId);
+            
+            const newSubmission = {
+                studentId: currentStudent.id,
+                studentName: currentStudent.name,
+                file: assignmentFile.files[0].name,
+                submitDate: new Date().toISOString().split('T')[0],
+                comment: document.getElementById('assignmentComment').value,
+                grade: null,
+                feedback: null
+            };
+            
+            // 检查是否已提交过
+            const existingIndex = assignment.submissions.findIndex(s => s.studentId === currentStudent.id);
+            if (existingIndex >= 0) {
+                assignment.submissions[existingIndex] = newSubmission;
+            } else {
+                assignment.submissions.push(newSubmission);
+            }
+            
+            assignment.status = 'submitted';
+            
+            alert('作业提交成功！');
+            submitAssignment.classList.add('hidden');
+            renderStudentAssignments();
+        });
+        
+        // 教师创建作业
+        assignmentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newAssignment = {
+                id: assignments.length + 1,
+                title: document.getElementById('newAssignmentTitle').value,
+                description: document.getElementById('assignmentDescription').value,
+                dueDate: document.getElementById('dueDate').value,
+                status: 'pending',
+                submissions: [],
+                template: assignmentFileTemplate.files[0] ? assignmentFileTemplate.files[0].name : null
+            };
+            
+            assignments.push(newAssignment);
+            
+            alert('作业创建成功！');
+            createAssignment.classList.add('hidden');
+            renderTeacherAssignments();
+        });
+        
+        // 教师批改作业
+        function submitGrade(assignmentId, studentId) {
+            const gradeInput = document.getElementById(`grade-${assignmentId}-${studentId}`);
+            const feedbackInput = document.getElementById(`feedback-${assignmentId}-${studentId}`);
+            
+            const grade = parseInt(gradeInput.value);
+            const feedback = feedbackInput.value;
+            
+            if (isNaN(grade) || grade < 0 || grade > 100) {
+                alert('请输入有效的分数 (0-100)');
+                return;
+            }
+            
+            const assignment = assignments.find(a => a.id == assignmentId);
+            const submission = assignment.submissions.find(s => s.studentId == studentId);
+            
+            submission.grade = grade;
+            submission.feedback = feedback;
+            
+            // 检查是否所有提交都已评分
+            const allGraded = assignment.submissions.every(s => s.grade !== null);
+            if (allGraded) {
+                assignment.status = 'graded';
+            }
+            
+            alert('评分提交成功！');
+            renderTeacherAssignments();
+            renderAssignmentGrading(assignmentId);
+        }
+        
+        // 渲染学生作业列表
+        function renderStudentAssignments() {
+            studentAssignmentsList.innerHTML = '';
+            
+            assignments.forEach(assignment => {
+                const li = document.createElement('li');
+                li.className = 'assignment-item';
+                
+                // 检查学生是否已提交
+                const submission = assignment.submissions.find(s => s.studentId === currentStudent.id);
+                let statusText = '未提交';
+                let statusClass = 'status-pending';
+                
+                if (submission) {
+                    if (submission.grade !== null) {
+                        statusText = '已评分';
+                        statusClass = 'status-graded';
+                    } else {
+                        statusText = '已提交';
+                        statusClass = 'status-submitted';
+                    }
+                }
+                
+                li.innerHTML = `
+                    <div class="assignment-header">
+                        <div class="assignment-title">${assignment.title}</div>
+                        <div class="assignment-due">截止日期: ${assignment.dueDate}</div>
+                    </div>
+                    <div class="assignment-status ${statusClass}">${statusText}</div>
+                    <div class="assignment-actions">
+                        <button class="btn btn-secondary" onclick="viewAssignmentDetail(${assignment.id})">
+                            <i class="fas fa-eye"></i> 查看详情
+                        </button>
+                        ${submission ? '' : `
+                        <button class="btn btn-primary" onclick="showSubmitForm(${assignment.id})">
+                            <i class="fas fa-upload"></i> 提交作业
+                        </button>
+                        `}
+                    </div>
+                `;
+                
+                studentAssignmentsList.appendChild(li);
+            });
+        }
+        
+        // 渲染教师作业列表
+        function renderTeacherAssignments() {
+            teacherAssignmentsList.innerHTML = '';
+            
+            assignments.forEach(assignment => {
+                const li = document.createElement('li');
+                li.className = 'assignment-item';
+                
+                let statusText = '未开始';
+                let statusClass = 'status-pending';
+                
+                if (assignment.submissions.length > 0) {
+                    const allGraded = assignment.submissions.every(s => s.grade !== null);
+                    if (allGraded) {
+                        statusText = '已批改';
+                        statusClass = 'status-graded';
+                    } else {
+                        statusText = '待批改';
+                        statusClass = 'status-submitted';
+                    }
+                }
+                
+                li.innerHTML = `
+                    <div class="assignment-header">
+                        <div class="assignment-title">${assignment.title}</div>
+                        <div class="assignment-due">截止日期: ${assignment.dueDate}</div>
+                    </div>
+                    <div class="assignment-status ${statusClass}">${statusText}</div>
+                    <div class="assignment-actions">
+                        <button class="btn btn-secondary" onclick="viewAssignmentGrading(${assignment.id})">
+                            <i class="fas fa-graduation-cap"></i> 批改作业
+                        </button>
+                    </div>
+                `;
+                
+                teacherAssignmentsList.appendChild(li);
+            });
+        }
+        
+        // 查看作业详情 (学生)
+        function viewAssignmentDetail(assignmentId) {
+            const assignment = assignments.find(a => a.id == assignmentId);
+            const submission = assignment.submissions.find(s => s.studentId === currentStudent.id);
+            
+            assignmentContent.innerHTML = `
+                <h3>${assignment.title}</h3>
+                <p><strong>截止日期:</strong> ${assignment.dueDate}</p>
+                <div class="form-group">
+                    <label><strong>作业描述:</strong></label>
+                    <p>${assignment.description}</p>
+                </div>
+                
+                ${assignment.template ? `
+                <div class="form-group">
+                    <label><strong>作业模板:</strong></label>
+                    <p><a href="#" onclick="downloadTemplate(${assignment.id})">${assignment.template}</a></p>
+                </div>
+                ` : ''}
+                
+                ${submission ? `
+                <div class="feedback-container">
+                    <div class="feedback-title">你的提交</div>
+                    <p><strong>提交文件:</strong> ${submission.file}</p>
+                    <p><strong>提交日期:</strong> ${submission.submitDate}</p>
+                    ${submission.comment ? `<p><strong>备注:</strong> ${submission.comment}</p>` : ''}
+                    
+                    ${submission.grade !== null ? `
+                    <div class="feedback-title" style="margin-top: 20px;">教师反馈</div>
+                    <p><strong>分数:</strong> <span class="grade-badge">${submission.grade}</span></p>
+                    <p><strong>评语:</strong> ${submission.feedback}</p>
+                    ` : `
+                    <p>作业已提交，等待教师批改...</p>
+                    `}
+                </div>
+                ` : `
+                <div class="assignment-actions" style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="showSubmitForm(${assignment.id})">
+                        <i class="fas fa-upload"></i> 提交作业
+                    </button>
+                </div>
+                `}
+            `;
+            
+            submitAssignment.classList.add('hidden');
+        }
+        
+        // 显示提交表单 (学生)
+        function showSubmitForm(assignmentId) {
+            const assignment = assignments.find(a => a.id == assignmentId);
+            assignmentTitle.value = assignment.title;
+            submitForm.dataset.assignmentId = assignmentId;
+            submitAssignment.classList.remove('hidden');
+            
+            // 滚动到表单
+            submitAssignment.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 查看作业批改 (教师)
+        function viewAssignmentGrading(assignmentId) {
+            const assignment = assignments.find(a => a.id == assignmentId);
+            
+            gradingContent.innerHTML = `
+                <h3>${assignment.title}</h3>
+                <p><strong>截止日期:</strong> ${assignment.dueDate}</p>
+                <div class="form-group">
+                    <label><strong>作业描述:</strong></label>
+                    <p>${assignment.description}</p>
+                </div>
+                
+                <h4 style="margin-top: 30px; margin-bottom: 15px;">学生提交列表</h4>
+                
+                ${assignment.submissions.length > 0 ? `
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <thead>
+                        <tr style="background: #f0f4ff;">
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e0e6ff;">学生</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e0e6ff;">提交文件</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e0e6ff;">提交日期</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e0e6ff;">分数</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e0e6ff;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${assignment.submissions.map(submission => `
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #e0e6ff;">${submission.studentName} (${submission.studentId})</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e0e6ff;">
+                                <a href="#" onclick="downloadSubmission(${assignment.id}, '${submission.studentId}')">${submission.file}</a>
+                            </td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e0e6ff;">${submission.submitDate}</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e0e6ff;">
+                                ${submission.grade !== null ? submission.grade : '未评分'}
+                            </td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e0e6ff;">
+                                <button class="btn btn-secondary" onclick="gradeSubmission(${assignment.id}, '${submission.studentId}')">
+                                    <i class="fas fa-edit"></i> ${submission.grade !== null ? '修改评分' : '批改'}
+                                </button>
+                            </td>
+                        </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                ` : `
+                <p>暂无学生提交作业</p>
+                `}
+            `;
+            
+            createAssignment.classList.add('hidden');
+        }
+        
+        // 显示创建作业表单 (教师)
+        createAssignmentBtn.addEventListener('click', () => {
+            createAssignment.classList.remove('hidden');
+            gradingContent.innerHTML = '<p>请填写作业信息</p>';
+            
+            // 重置表单
+            assignmentForm.reset();
+            templateFileName.textContent = '未选择文件';
+            
+            // 滚动到表单
+            createAssignment.scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // 批改作业 (教师)
+        function gradeSubmission(assignmentId, studentId) {
+            const assignment = assignments.find(a => a.id == assignmentId);
+            const submission = assignment.submissions.find(s => s.studentId == studentId);
+            
+            gradingContent.innerHTML = `
+                <h3>批改作业: ${assignment.title}</h3>
+                <p><strong>学生:</strong> ${submission.studentName} (${submission.studentId})</p>
+                <p><strong>提交文件:</strong> <a href="#" onclick="downloadSubmission(${assignment.id}, '${submission.studentId}')">${submission.file}</a></p>
+                <p><strong>提交日期:</strong> ${submission.submitDate}</p>
+                ${submission.comment ? `<p><strong>学生备注:</strong> ${submission.comment}</p>` : ''}
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="grade-${assignment.id}-${submission.studentId}">评分 (0-100)</label>
+                    <input type="number" id="grade-${assignment.id}-${submission.studentId}" 
+                           class="form-control" min="0" max="100" 
+                           value="${submission.grade !== null ? submission.grade : ''}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="feedback-${assignment.id}-${submission.studentId}">评语</label>
+                    <textarea id="feedback-${assignment.id}-${submission.studentId}" 
+                              class="form-control" rows="5" 
+                              placeholder="请输入对作业的评价和建议">${submission.feedback !== null ? submission.feedback : ''}</textarea>
+                </div>
+                
+                <button class="btn btn-primary" onclick="submitGrade(${assignment.id}, '${submission.studentId}')">
+                    <i class="fas fa-save"></i> 提交评分
+                </button>
+                <button class="btn btn-secondary" onclick="viewAssignmentGrading(${assignment.id})">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+            `;
+        }
+        
+        // 下载模板文件 (模拟)
+        function downloadTemplate(assignmentId) {
+            const assignment = assignments.find(a => a.id == assignmentId);
+            alert(`模拟下载: ${assignment.template}`);
+        }
+        
+        // 下载学生提交文件 (模拟)
+        function downloadSubmission(assignmentId, studentId) {
+            const assignment = assignments.find(a => a.id == assignmentId);
+            const submission = assignment.submissions.find(s => s.studentId == studentId);
+            alert(`模拟下载: ${submission.file}`);
+        }
+        
+        // 初始化
+        renderStudentAssignments();
+    </script>
+</body>
+</html>
